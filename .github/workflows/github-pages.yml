@@ -73,6 +73,9 @@ jobs:
           test "$(git -C "$tomos_root" rev-parse HEAD)" = "$TOMOS_VERSION"
           echo "TOMOS_ROOT=$tomos_root" >> "$GITHUB_ENV"
 
+      - name: Check site language configuration
+        run: php tests/site_language_config_check.php
+
       - name: Check Static Site Builder contract
         shell: bash
         run: php "$TOMOS_ROOT/tests/static_site_builder_check.php"
