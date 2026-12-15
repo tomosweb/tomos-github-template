@@ -12,6 +12,22 @@ if (!is_string($siteName) || trim($siteName) === '') {
     $siteName = $repository;
 }
 
+$siteLanguage = 'ja';
+$siteLanguageFile = __DIR__ . '/.tomos-site-language';
+if (is_file($siteLanguageFile) && !is_link($siteLanguageFile)) {
+    $candidateLanguage = trim((string) file_get_contents($siteLanguageFile));
+    if (strlen($candidateLanguage) <= 35 && preg_match('/\A[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,7}\z/D', $candidateLanguage) === 1) {
+        $parts = explode('-', $candidateLanguage);
+        $parts[0] = strtolower($parts[0]);
+        for ($index = 1; $index < count($parts); $index++) {
+            $parts[$index] = strlen($parts[$index]) === 4 && ctype_alpha($parts[$index])
+                ? ucfirst(strtolower($parts[$index]))
+                : ((strlen($parts[$index]) === 2 || strlen($parts[$index]) === 3) ? strtoupper($parts[$index]) : strtolower($parts[$index]));
+        }
+        $siteLanguage = implode('-', $parts);
+    }
+}
+
 $basePath = $repository === $owner . '.github.io' ? '' : '/' . $repository;
 $siteUrl = 'https://' . $owner . '.github.io';
 $customDomainFile = __DIR__ . '/CNAME';
@@ -34,7 +50,7 @@ return [
         'description' => '',
         'url' => $siteUrl,
         'base_path' => $basePath,
-        'language' => 'ja',
+        'language' => $siteLanguage,
     ],
     'theme' => [
         'name' => 'tomos-minimal',

@@ -17,7 +17,7 @@ permissions:
 env:
   # Static Site Builderを含むTomos Publishing Coreの固定commit。
   # 更新時は互換性を確認し、ここを明示的に変更する。
-  TOMOS_VERSION: 5b92b99114d719c083040b4af77f547da9987b32
+  TOMOS_VERSION: c339fbea6771aa520eb1a25566594583a0eb04be
   TOMOS_REPOSITORY: https://github.com/tomosweb/tomos.git
   OUTPUT_DIR: build/tomos-github-pages
 
@@ -72,6 +72,9 @@ jobs:
           git -C "$tomos_root" checkout --detach "$TOMOS_VERSION"
           test "$(git -C "$tomos_root" rev-parse HEAD)" = "$TOMOS_VERSION"
           echo "TOMOS_ROOT=$tomos_root" >> "$GITHUB_ENV"
+
+      - name: Check site language configuration
+        run: php tests/site_language_config_check.php
 
       - name: Check Static Site Builder contract
         shell: bash
